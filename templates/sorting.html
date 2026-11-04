@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sorting</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .sort-form { max-width: 640px; margin-bottom: 0; }
+        .sort-form input[type="text"] { max-width: 100%; }
+
+        /* Unified algorithm buttons inside the form */
+        .sort-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            margin-top: 12px;
+        }
+        .sort-buttons button, .sort-buttons input[type="submit"] {
+            flex: 1 1 110px;
+            min-width: 0;
+            padding: 10px 6px;
+            font-size: 9px;
+            cursor: pointer;
+        }
+        .sort-btn-option {
+            background: #222;
+            color: #fff;
+            border: 2px solid #fff;
+        }
+        .sort-btn-option.selected {
+            background: #e52521;
+            box-shadow: inset 0 0 0 2px #ff6a66, 0 4px 0 #7a0f0d;
+        }
+
+        .sort-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 24px;
+            margin-top: 18px;
+            font-size: 10px;
+            line-height: 1.6;
+            color: #fff;
+        }
+        .sort-info strong { color: #FFDE21; }
+
+        /* ---------- visualizer ---------- */
+        .viz-controls { max-width: 100%; margin-bottom: 0; align-items: stretch; gap: 16px; }
+
+        .viz-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+        .viz-row button { flex: 1 1 100px; min-width: 0; padding: 10px 6px; font-size: 9px; }
+        .viz-algo.active { background: #e52521; box-shadow: inset 0 0 0 2px #ff6a66, 0 4px 0 #7a0f0d; }
+        .viz-controls button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .viz-note {
+            min-height: 3.6em;
+            font-size: 9px;
+            line-height: 1.8;
+            color: #fff;
+            text-align: center;
+        }
+
+        .viz-stage {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 260px;
+            padding: 0 4px;
+            background: #000;
+            border-bottom: 3px solid #fff;
+        }
+        .viz-aux { height: 110px; border-bottom-color: #888; }
+
+        .viz-bar { flex: 1 1 0; min-width: 0; position: relative; background: #fff; }
+        .viz-bar.compare { background: #FFDE21; }
+        .viz-bar.write { background: #e52521; }
+        .viz-bar.pivot { background: #5c94fc; }
+        .viz-bar.sorted { background: #80d010; }
+        .viz-bar.inrange { box-shadow: inset 0 0 0 2px #5c94fc; }
+        .viz-val {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            overflow: hidden;
+            font-size: 9px;
+            line-height: 1;
+            color: #000;
+            text-align: center;
+            writing-mode: horizontal-rl; /* Keeps long digits readable if bars are thin */
+            text-orientation: mixed;
+        }
+
+        .viz-abar { flex: 1 1 0; min-width: 0; background: #888; }
+        .viz-abar.compare { background: #FFDE21; }
+        .viz-abar.taken { background: #333; }
+
+        .viz-caption {
+            margin: 14px 0 6px;
+            font-size: 8px;
+            line-height: 1.6;
+            color: #888;
+            text-align: left;
+        }
+
+        .viz-stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px 24px;
+            font-size: 10px;
+            line-height: 1.6;
+            color: #fff;
+        }
+        .viz-stats strong { color: #FFDE21; }
+        .viz-stats .viz-status { flex: 1 1 260px; text-align: left; }
+
+        .viz-sliders { display: flex; flex-wrap: wrap; gap: 16px 32px; }
+        .viz-slider-box { flex: 1 1 260px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+        .viz-slider-box strong { color: #FFDE21; }
+
+        .viz-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 24px;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+        .viz-slider::-webkit-slider-runnable-track { height: 10px; background: #000; border: 3px solid #fff; }
+        .viz-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 24px;
+            margin-top: -7px;
+            background: #00a800;
+            border: 3px solid #fff;
+            border-radius: 0;
+        }
+        .viz-slider::-moz-range-track { height: 4px; background: #000; border: 3px solid #fff; }
+        .viz-slider::-moz-range-thumb { width: 10px; height: 18px; background: #00a800; border: 3px solid #fff; border-radius: 0; }
+        .viz-slider:focus-visible { outline: 3px dashed #FFDE21; outline-offset: 4px; }
+
+        .viz-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 20px;
+            font-size: 8px;
+            line-height: 1.6;
+            color: #aaa;
+        }
+        .viz-legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            margin-right: 6px;
+            vertical-align: middle;
+            border: 1px solid #000;
+        }
+        .k-normal { background: #fff; }
+        .k-compare { background: #FFDE21; }
+        .k-write { background: #e52521; }
+        .k-pivot { background: #5c94fc; }
+        .k-sorted { background: #80d010; }
+
+        @media (max-width: 640px) {
+            .viz-stage { height: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="site-nav" aria-label="Main">
+        <ul>
+            <li><a class="nav-link" href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Home</a></li>
+            <li><a class="nav-link" href="{{ url_for('profile') }}" {% if request.endpoint == 'profile' %}aria-current="page"{% endif %}>Profile</a></li>
+            <li><a class="nav-link" href="{{ url_for('works') }}" {% if request.endpoint == 'works' %}aria-current="page"{% endif %}>Programming Works</a></li>
+            <li><a class="nav-link" href="{{ url_for('contact') }}" {% if request.endpoint == 'contact' %}aria-current="page"{% endif %}>Contacts</a></li>
+        </ul>
+    </nav>
+
+<div class="welcome linkedlist-page">
+<div class="welcome-content">
+<div class="ll-wide">
+
+    <h1>Sorting</h1>
+
+    <!-- Visualizer panel -->
+    <div class="ll-panel" id="sort-viz" data-numbers='{{ (original or [])|tojson }}' data-selected-algo='{{ selected_algorithm or "bubble" }}'>
+        <h3 class="stat-label">Sorting visualizer</h3>
+
+        <div class="retro-form viz-controls">
+
+            <!-- Visualizer Action Buttons -->
+            <div class="viz-note" id="viz-note"></div>
+
+            <div>
+                <div class="viz-stage" id="viz-stage" role="img" aria-label="Bars showing the array being sorted"></div>
+                <div id="viz-aux-wrap" hidden>
+                    <div class="viz-caption">Temporary copy used while merging</div>
+                    <div class="viz-stage viz-aux" id="viz-aux"></div>
+                </div>
+            </div>
+
+            <div class="viz-stats">
+                <div class="viz-status" id="viz-status">Type your numbers below, pick an algorithm, and click Load.</div>
+                <div>Comparisons: <strong id="viz-compares">0</strong></div>
+                <div>Moves: <strong id="viz-moves">0</strong></div>
+            </div>
+
+            <div class="viz-sliders">
+                <label class="viz-slider-box" for="viz-size">
+                    <span>Size: <strong id="viz-size-label">20</strong> bars</span>
+                    <input type="range" class="viz-slider" id="viz-size" min="5" max="60" value="20">
+                </label>
+                <label class="viz-slider-box" for="viz-speed">
+                    <span>Speed: <strong id="viz-speed-label">5</strong> of 10</span>
+                    <input type="range" class="viz-slider" id="viz-speed" min="1" max="10" value="5">
+                </label>
+            </div>
+
+            <div class="viz-row">
+                <button type="button" id="viz-new">Random array</button>
+                <button type="button" id="viz-start">Start</button>
+                <button type="button" id="viz-pause">Pause</button>
+                <button type="button" id="viz-step">Step</button>
+                <button type="button" id="viz-reset" class="btn-danger">Reset</button>
+            </div>
+
+            <div class="viz-legend">
+                <span><i class="k-normal"></i>Waiting</span>
+                <span><i class="k-compare"></i>Comparing</span>
+                <span><i class="k-write"></i>Swapped or written</span>
+                <span><i class="k-pivot"></i>Pivot or key</span>
+                <span><i class="k-sorted"></i>Sorted</span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Error message -->
+    {% if error %}
+        <p class="ll-message error" role="status">{{ error }}</p>
+    {% endif %}
+
+    <!-- Numbers input form with integrated algorithm selector -->
+    <div class="ll-panel">
+        <h3 class="stat-label">Numbers to sort</h3>
+        <form method="post" class="retro-form sort-form" action="{{ url_for('sorting.sorting') }}">
+            <label for="numbers">Separate the numbers with commas:</label>
+            <input type="text" id="numbers" name="numbers" value="{{ numbers_text }}" placeholder="e.g. 5, 3, 8, 1, 9" maxlength="200" autocomplete="off">
+            
+            <input type="hidden" id="algorithm" name="algorithm" value="{{ selected_algorithm or 'bubble' }}">
+
+            <div class="sort-buttons" id="form-algo-group">
+                <button type="button" class="sort-btn-option {% if not selected_algorithm or selected_algorithm == 'bubble' %}selected{% endif %}" data-algo="bubble">Bubble</button>
+                <button type="button" class="sort-btn-option {% if selected_algorithm == 'selection' %}selected{% endif %}" data-algo="selection">Selection</button>
+                <button type="button" class="sort-btn-option {% if selected_algorithm == 'insertion' %}selected{% endif %}" data-algo="insertion">Insertion</button>
+                <button type="button" class="sort-btn-option {% if selected_algorithm == 'merge' %}selected{% endif %}" data-algo="merge">Merge</button>
+                <button type="button" class="sort-btn-option {% if selected_algorithm == 'quick' %}selected{% endif %}" data-algo="quick">Quick</button>
+            </div>
+
+            <div class="sort-buttons" style="margin-top: 12px;">
+                <button type="submit" style="background: #00a800; color: #fff; border: 2px solid #fff;">Load into Visualizer & Sort</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results list at the bottom -->
+    {% if result is not none %}
+
+        <div class="ll-panel">
+            <h3 class="stat-label">Original</h3>
+            <div class="ll-track">
+                {% for n in original %}
+                    <div class="ll-item">
+                        <div class="ll-node"><span class="ll-value">{{ n }}</span></div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="ll-panel">
+            <h3 class="stat-label">Sorted with {{ info.name }}</h3>
+            <div class="ll-track">
+                {% for n in result %}
+                    <div class="ll-item">
+                        <div class="ll-node{% if loop.first or loop.last %} found{% endif %}"><span class="ll-value">{{ n }}</span></div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="sort-info">
+                <div>Time: <strong>{{ info.time }}</strong></div>
+                <div>Space: <strong>{{ info.space }}</strong></div>
+                <div>Stable: <strong>{{ info.stable }}</strong></div>
+            </div>
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('works') }}" class="start-button">↩ Back</a>
+
+</div>
+</div>
+</div>
+
+<script>
+    // Bridge form algorithm selection buttons to the hidden input and visualizer
+    document.addEventListener('DOMContentLoaded', function() {
+        var algoButtons = document.querySelectorAll('#form-algo-group .sort-btn-option');
+        var hiddenInput = document.getElementById('algorithm');
+        
+        algoButtons.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                algoButtons.forEach(function(b) { b.classList.remove('selected'); });
+                btn.classList.add('selected');
+                var algoKey = btn.getAttribute('data-algo');
+                hiddenInput.value = algoKey;
+                
+                // Dispatch event so sortviz.js can pick up the change immediately
+                var event = new CustomEvent('algoChange', { detail: algoKey });
+                document.dispatchEvent(event);
+            });
+        });
+    });
+</script>
+<script src="{{ url_for('static', filename='js/sortviz.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Binary Tree</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .tree-row {
+            display: flex;
+            gap: 16px;
+            align-items: stretch;
+            width: 100%;
+            margin-bottom: 28px;
+        }
+        .tree-row .ll-panel { margin: 0; }
+        .tree-row .tree-info { flex: 0 0 200px; }
+        .tree-row .tree-output { flex: 1; min-width: 0; }
+        .tree-info p { margin: 6px 0; }
+
+        /* the diagram scrolls sideways when the tree is wider than the box */
+        .tree-scroll { overflow-x: auto; padding-bottom: 8px; }
+        .tree-svg { display: block; margin: 0 auto; }
+
+        .tree-line { stroke: #fff; stroke-width: 3; }
+        .tree-node rect { fill: #000; stroke: #fff; stroke-width: 3; }
+        .tree-node text {
+            fill: #fff;
+            font-family: 'Press Start 2P', 'Courier New', monospace;
+            font-size: 10px;
+            text-anchor: middle;
+        }
+        .tree-node.root rect { stroke: #e52521; }
+        .tree-node.found rect { stroke: #FFDE21; }
+        .tree-node.found text { fill: #FFDE21; }
+        .tree-node .tree-tag { fill: #e52521; font-size: 8px; }
+
+        .tree-legend {
+            margin-top: 12px;
+            font-size: 8px;
+            line-height: 1.8;
+            color: #888;
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            .tree-row { flex-direction: column; }
+            .tree-row .tree-info { flex: none; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="site-nav" aria-label="Main">
+        <ul>
+            <li><a class="nav-link" href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Home</a></li>
+            <li><a class="nav-link" href="{{ url_for('profile') }}" {% if request.endpoint == 'profile' %}aria-current="page"{% endif %}>Profile</a></li>
+            <li><a class="nav-link" href="{{ url_for('works') }}" {% if request.endpoint == 'works' %}aria-current="page"{% endif %}>Programming Works</a></li>
+            <li><a class="nav-link" href="{{ url_for('contact') }}" {% if request.endpoint == 'contact' %}aria-current="page"{% endif %}>Contacts</a></li>
+        </ul>
+    </nav>
+
+<div class="welcome linkedlist-page">
+<div class="welcome-content">
+<div class="ll-wide">
+
+    <h1>Binary Tree</h1>
+
+    <!-- Messages from Flask -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, text in messages %}
+            <p class="ll-message {{ category }}" role="status">{{ text }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Info (left) + tree diagram (right) -->
+    <div class="tree-row">
+
+        <div class="ll-panel tree-info">
+            <h3 class="stat-label">Info</h3>
+            <p>Nodes: <strong>{{ size }}</strong></p>
+            <p>Levels: <strong>{{ levels }}</strong></p>
+            <p>Root: <strong>{% if tree %}{{ root_value }}{% else %}none{% endif %}</strong></p>
+            <p>Empty: <strong>{% if tree %}No{% else %}Yes{% endif %}</strong></p>
+        </div>
+
+        <div class="ll-panel tree-output">
+            <h3 class="stat-label">Your tree</h3>
+            {% if tree %}
+                <div class="tree-scroll">
+                    <svg class="tree-svg" width="{{ tree.width }}" height="{{ tree.height }}" viewBox="0 0 {{ tree.width }} {{ tree.height }}" role="img" aria-label="Binary tree diagram">
+                        {% for e in tree.edges %}
+                            <line class="tree-line" x1="{{ e.x1 }}" y1="{{ e.y1 }}" x2="{{ e.x2 }}" y2="{{ e.y2 }}"/>
+                        {% endfor %}
+                        {% for n in tree.nodes %}
+                            <g class="tree-node{% if n.root %} root{% endif %}{% if n.found %} found{% endif %}">
+                                <rect x="{{ n.rx }}" y="{{ n.ry }}" width="{{ tree.box_w }}" height="{{ tree.box_h }}"/>
+                                <text x="{{ n.x }}" y="{{ n.y }}" dy="0.35em">{{ n.value }}</text>
+                                {% if n.root %}<text class="tree-tag" x="{{ n.x }}" y="{{ n.ry - 8 }}">Root</text>{% endif %}
+                            </g>
+                        {% endfor %}
+                    </svg>
+                </div>
+                <div class="tree-legend">Red border: root. Gold border: search result.</div>
+            {% else %}
+                <p class="ll-empty">The tree is empty. Set a root to start.</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Controls: 2 columns x 3 rows -->
+    <div class="ll-grid">
+
+        <div class="ll-panel ll-box">
+            <h3 class="stat-label">Root</h3>
+            <form method="post" class="retro-form">
+                <label for="root-value">Value:</label>
+                <input type="text" id="root-value" name="value" placeholder="e.g. R" maxlength="7" autocomplete="off">
+                <div class="btn-row">
+                    <button class="btn-small" formaction="{{ url_for('binarytree.bt_set_root') }}">Set root</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="ll-panel ll-box">
+            <h3 class="stat-label">Insert</h3>
+            <form method="post" class="retro-form">
+                <label for="insert-parent">Parent value:</label>
+                <input type="text" id="insert-parent" name="parent" placeholder="Node already in the tree" maxlength="7" autocomplete="off">
+                <label for="insert-value">New value:</label>
+                <input type="text" id="insert-value" name="value" placeholder="e.g. A" maxlength="7" autocomplete="off">
+                <div class="btn-row">
+                    <button class="btn-small" formaction="{{ url_for('binarytree.bt_insert_left') }}">Insert left</button>
+                    <button class="btn-small" formaction="{{ url_for('binarytree.bt_insert_right') }}">Insert right</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="ll-panel ll-box">
+            <h3 class="stat-label">Search</h3>
+            <form method="post" class="retro-form">
+                <label for="search-value">Value:</label>
+                <input type="text" id="search-value" name="value" placeholder="Value to find" maxlength="7" autocomplete="off">
+                <div class="btn-row">
+                    <button class="btn-small" formaction="{{ url_for('binarytree.bt_search') }}">Search</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="ll-panel ll-box">
+            <h3 class="stat-label">Delete</h3>
+            <form method="post" class="retro-form">
+                <label for="delete-value">Value:</label>
+                <input type="text" id="delete-value" name="value" placeholder="Value to delete" maxlength="7" autocomplete="off">
+                <div class="btn-row">
+                    <button class="btn-small btn-danger" formaction="{{ url_for('binarytree.bt_delete') }}">Delete</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="ll-panel ll-box">
+            <h3 class="stat-label">Traversals</h3>
+            <form method="post" class="retro-form">
+                <div class="btn-row">
+                    <button class="btn-small" name="order" value="preorder" formaction="{{ url_for('binarytree.bt_traverse') }}">Preorder</button>
+                    <button class="btn-small" name="order" value="inorder" formaction="{{ url_for('binarytree.bt_traverse') }}">Inorder</button>
+                    <button class="btn-small" name="order" value="postorder" formaction="{{ url_for('binarytree.bt_traverse') }}">Postorder</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="ll-panel ll-box">
+            <h3 class="stat-label">Tree</h3>
+            <form method="post" class="retro-form">
+                <div class="btn-row">
+                    <button class="btn-small" formaction="{{ url_for('binarytree.bt_sample') }}">Load sample</button>
+                    <button class="btn-small btn-danger" formaction="{{ url_for('binarytree.bt_clear') }}">Clear tree</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <a href="{{ url_for('works') }}" class="start-button">↩ Back</a>
+
+</div>
+</div>
+</div>
+
+</body>
+</html>

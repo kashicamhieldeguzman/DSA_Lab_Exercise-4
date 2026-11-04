@@ -3,6 +3,8 @@ from stack import stack_bp, to_value
 from linkedlist import linkedlist_bp
 from queue_routes import queue_bp
 from deque import deque_bp
+from sorting import sorting_bp
+from binarytree import binarytree_bp
 
 app = Flask(__name__)
 app.secret_key = 'your_secret_key'
@@ -11,6 +13,8 @@ app.register_blueprint(stack_bp)
 app.register_blueprint(linkedlist_bp)
 app.register_blueprint(queue_bp)
 app.register_blueprint(deque_bp)
+app.register_blueprint(sorting_bp)
+app.register_blueprint(binarytree_bp)
 
 @app.route('/')
 def index():
