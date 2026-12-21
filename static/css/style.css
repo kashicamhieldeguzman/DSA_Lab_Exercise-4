@@ -599,47 +599,13 @@ nav ul {
 }
 
 .works-menu .start-button {
-    display: grid;
-    grid-template-columns: 28px minmax(0, 1fr) 28px;
+    display: flex;
     align-items: center;
-    column-gap: 10px;
+    justify-content: center;
     width: 100%;
     min-width: 0;
-    padding: 12px 16px;
     font-size: 11px;
-    text-align: center;
 }
-
-.work-emoji {
-    grid-column: 1;
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    font-size: 20px;
-    line-height: 1;
-}
-
-.works-menu .start-button > span:last-child {
-    grid-column: 2;
-    text-align: center;
-}
-
-@media (max-width: 480px) {
-    .works-menu .start-button {
-        grid-template-columns: 24px minmax(0, 1fr) 24px;
-        column-gap: 8px;
-        padding: 12px 12px;
-        font-size: 10px;
-    }
-
-    .work-emoji {
-        width: 24px;
-        height: 24px;
-        font-size: 17px;
-    }
-}
-
 
 /*---ANIMATIONS---*/
 @keyframes title-drop {
