@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graph</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .tree-row { display: flex; gap: 16px; align-items: stretch; width: 100%; margin-bottom: 28px; }
+        .tree-row .ll-panel { margin: 0; }
+        .tree-row .tree-info { flex: 0 0 220px; }
+        .tree-row .tree-output { flex: 1; min-width: 0; }
+        .tree-info p { margin: 6px 0; }
+
+        .mode-panel { margin-bottom: 20px; }
+        .mode-switch { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+        .mode-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #222;
+            color: #f1f5f9;
+            border-color: #cbd5e1;
+            box-shadow: inset 0 0 0 2px #475569, 0 4px 0 #111;
+            opacity: 0.96;
+        }
+        .mode-btn:hover { opacity: 1; border-color: #FFDE21; }
+        .mode-btn.active {
+            opacity: 1;
+            background: #FFDE21;
+            color: #000;
+            border-color: #fff;
+            box-shadow: inset 0 0 0 2px #ffe866, 0 4px 0 #c47f00;
+            font-weight: bold;
+        }
+        .mode-btn.active::before { content: "▶ "; }
+        .mode-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            font-size: 7px;
+            border-radius: 2px;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.22);
+            color: #e2e8f0;
+        }
+        .mode-btn.active .mode-badge {
+            background: #000;
+            color: #FFDE21;
+        }
+        .mode-hint { margin: 12px 0 0; font-size: 9px; line-height: 1.7; color: #e2e8f0; text-align: center; }
+
+        /* the diagram scrolls sideways when it is wider than the box */
+        .tree-scroll { overflow-x: auto; padding-bottom: 8px; }
+        .tree-svg { display: block; margin: 0 auto; }
+
+        .tree-line { stroke: #fff; stroke-width: 3; }
+        .arrow-head { fill: #fff; }
+        .edge-weight-bg { fill: #000; stroke: #FFDE21; stroke-width: 1.5; rx: 3; }
+        .edge-weight-text { fill: #FFDE21; font-family: 'Press Start 2P', 'Courier New', monospace; font-size: 7px; text-anchor: middle; dominant-baseline: central; }
+        .tree-node circle { fill: #000; stroke: #fff; stroke-width: 3; }
+        .tree-node text { fill: #fff; font-family: 'Press Start 2P', 'Courier New', monospace; font-size: 7px; text-anchor: middle; }
+        .tree-node.found circle { stroke: #FFDE21; }
+        .tree-node.found text { fill: #FFDE21; }
+
+        .tree-legend { margin-top: 12px; font-size: 8px; line-height: 1.8; color: #cbd5e1; text-align: center; }
+        .graph-list { margin-top: 12px; font-size: 9px; line-height: 2; color: #fff; overflow-wrap: anywhere; }
+
+        .compact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; width: 100%; margin-bottom: 28px; }
+        .compact-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
+
+        @media (max-width: 640px) {
+            .tree-row { flex-direction: column; }
+            .tree-row .tree-info { flex: none; }
+            .compact-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="site-nav" aria-label="Main">
+        <ul>
+            <li><a class="nav-link" href="{{ url_for('index') }}">Home</a></li>
+            <li><a class="nav-link" href="{{ url_for('profile') }}">Profile</a></li>
+            <li><a class="nav-link" href="{{ url_for('works') }}">Programming Works</a></li>
+            <li><a class="nav-link" href="{{ url_for('contact') }}">Contacts</a></li>
+        </ul>
+    </nav>
+
+<div class="welcome linkedlist-page">
+<div class="welcome-content">
+<div class="ll-wide">
+
+    <h1>Graph</h1>
+
+    <!-- Implementation Switcher -->
+    <div class="ll-panel mode-panel">
+        <h3 class="stat-label">Implementation</h3>
+        <form method="post" action="{{ url_for('graph.graph_mode') }}" class="mode-switch">
+            <button type="submit" name="mode" value="dict" class="btn-small mode-btn {% if mode == 'dict' %}active{% endif %}" aria-pressed="{{ 'true' if mode == 'dict' else 'false' }}">
+                <span>Dictionary (adj)</span>
+                <span class="mode-badge">{{ 'ACTIVE' if mode == 'dict' else 'SWITCH' }}</span>
+            </button>
+            <button type="submit" name="mode" value="class" class="btn-small mode-btn {% if mode == 'class' %}active{% endif %}" aria-pressed="{{ 'true' if mode == 'class' else 'false' }}">
+                <span>Class (Vertex / Graph)</span>
+                <span class="mode-badge">{{ 'ACTIVE' if mode == 'class' else 'SWITCH' }}</span>
+            </button>
+        </form>
+        <p class="mode-hint">
+            {% if mode == 'class' %}
+                Active: <strong>ClassGraph</strong> using <code>Vertex</code> objects and weighted <code>connectedTo</code> maps.
+            {% else %}
+                Active: <strong>DictGraphAdapter</strong> using a <code>defaultdict(list)</code> adjacency map + <code>weights</code> dict.
+            {% endif %}
+        </p>
+    </div>
+
+    <!-- Messages from Flask -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, text in messages %}
+            <p class="ll-message {{ category }}" role="status">{{ text }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Info (left) + graph diagram (right) -->
+    <div class="tree-row">
+
+        <div class="ll-panel tree-info">
+            <h3 class="stat-label">Info</h3>
+            <p>Mode: <strong>{{ 'Class' if mode == 'class' else 'Dict' }}</strong></p>
+            <p>Vertices: <strong>{{ size }}</strong></p>
+            <p>Edges: <strong>{{ edges|length }}</strong></p>
+            <p>Empty: <strong>{% if graph %}No{% else %}Yes{% endif %}</strong></p>
+        </div>
+
+        <div class="ll-panel tree-output">
+            <h3 class="stat-label">Your graph</h3>
+            {% if graph %}
+                <div class="tree-scroll">
+                    <svg class="tree-svg" width="{{ graph.width }}" height="{{ graph.height }}" viewBox="0 0 {{ graph.width }} {{ graph.height }}" role="img" aria-label="Graph diagram">
+                        <defs>
+                            <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+                                <path class="arrow-head" d="M0 0L10 5L0 10z"/>
+                            </marker>
+                        </defs>
+                        {% for e in graph.edges %}
+                            <line class="tree-line" x1="{{ e.x1 }}" y1="{{ e.y1 }}" x2="{{ e.x2 }}" y2="{{ e.y2 }}" {% if e.arrow %}marker-end="url(#arrow)"{% endif %}/>
+                        {% endfor %}
+                        {% for e in graph.edges %}
+                            {% set w_str = e.weight|string %}
+                            {% set box_w = 14 + (w_str|length * 6) %}
+                            <g>
+                                <rect class="edge-weight-bg" x="{{ e.mx - box_w / 2 }}" y="{{ e.my - 7 }}" width="{{ box_w }}" height="14"/>
+                                <text class="edge-weight-text" x="{{ e.mx }}" y="{{ e.my }}">{{ e.weight }}</text>
+                            </g>
+                        {% endfor %}
+                        {% for n in graph.nodes %}
+                            <g class="tree-node{% if n.found %} found{% endif %}">
+                                <circle cx="{{ n.x }}" cy="{{ n.y }}" r="{{ graph.r }}"/>
+                                <text x="{{ n.x }}" y="{{ n.y }}" dy="0.35em">{{ n.value }}</text>
+                            </g>
+                        {% endfor %}
+                    </svg>
+                </div>
+                <div class="tree-legend">Arrow: one-way. Plain line: two-way. Gold pill: edge weight. Gold border: search result.</div>
+                <div class="graph-list">
+                    {% for vertex, neighbours in adjacency.items() %}
+                        <div>
+                            <strong>{{ vertex }}</strong> →
+                            {% if neighbours %}
+                                {% for nbr, w in neighbours %}{{ nbr }} ({{ w }}){% if not loop.last %}, {% endif %}{% endfor %}
+                            {% else %}
+                                none
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="ll-empty">The graph is empty. Add a vertex or load sample to start.</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Controls -->
+    <div class="compact-grid">
+
+        <div class="ll-panel ll-box">
+            <h3 class="stat-label">Edge &amp; Node</h3>
+            <form method="post" class="retro-form">
+                <label for="edge-from">From node (also used for Add/Delete Vertex):</label>
+                <input type="text" id="edge-from" name="from" placeholder="e.g. a" maxlength="7" autocomplete="off">
+
+                <label for="edge-to">To node:</label>
+                <input type="text" id="edge-to" name="to" placeholder="e.g. b" maxlength="7" autocomplete="off">
+
+                <label for="edge-weight">Weight:</label>
+                <input type="text" id="edge-weight" name="weight" placeholder="e.g. 5" maxlength="7" autocomplete="off">
+
+                <div class="btn-row">
+                    <button class="btn-small" formaction="{{ url_for('graph.graph_add_edge') }}">Add Edge</button>
+                    <button type="submit" class="btn-small" formaction="{{ url_for('graph.graph_add_vertex') }}" onclick="document.getElementById('vertex-value').value = document.getElementById('edge-from').value.trim();">Add Vertex/Node</button>
+                    <button class="btn-small btn-danger" formaction="{{ url_for('graph.graph_delete_edge') }}">Delete Edge</button>
+                    <button type="submit" class="btn-small btn-danger" formaction="{{ url_for('graph.graph_delete_vertex') }}" onclick="document.getElementById('vertex-value').value = document.getElementById('edge-from').value.trim();">Delete Vertex</button>
+                </div>
+                <input type="hidden" id="vertex-value" name="value">
+            </form>
+        </div>
+
+        <div class="ll-panel ll-box">
+            <h3 class="stat-label">Search &amp; Graph</h3>
+            <form method="post" class="retro-form">
+                <label for="search-value">Search:</label>
+                <input type="text" id="search-value" name="value" placeholder="Node to find" maxlength="7" autocomplete="off">
+
+                <div class="compact-actions">
+                    <button class="btn-small" formaction="{{ url_for('graph.graph_search') }}">Search</button>
+                    <button class="btn-small" formaction="{{ url_for('graph.graph_sample') }}">Load Sample</button>
+                    <button class="btn-small btn-danger" formaction="{{ url_for('graph.graph_clear') }}">Clear</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <a href="{{ url_for('works') }}" class="start-button">↩ Back</a>
+
+</div>
+</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Algorithms</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .sort-form { max-width: 640px; margin-bottom: 0; }
+        .sort-form input[type="text"] { max-width: 100%; }
+        .sort-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; }
+        .sort-buttons button { flex: 1 1 140px; min-width: 0; padding: 10px 6px; font-size: 9px; cursor: pointer; }
+        .sort-btn-option { background: #222; color: #fff; border: 2px solid #fff; }
+        .sort-btn-option.selected { background: #e52521; box-shadow: inset 0 0 0 2px #ff6a66, 0 4px 0 #7a0f0d; }
+        .sort-info { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin-top: 18px; font-size: 10px; line-height: 1.6; color: #fff; }
+        .sort-info strong, .viz-stats strong, .viz-slider-box strong { color: #FFDE21; }
+
+        .viz-controls { max-width: 100%; margin-bottom: 0; align-items: stretch; gap: 16px; }
+        .viz-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+        .viz-row button { flex: 1 1 100px; min-width: 0; padding: 10px 6px; font-size: 9px; }
+        .viz-controls button:disabled { opacity: 0.45; cursor: not-allowed; }
+        .viz-note { min-height: 3.6em; font-size: 9px; line-height: 1.8; color: #fff; text-align: center; }
+        .viz-stage { display: flex; align-items: flex-end; gap: 3px; height: 260px; padding: 0 4px; background: #000; border-bottom: 3px solid #fff; }
+        .viz-bar { flex: 1 1 0; min-width: 6px; min-height: 16px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 8px; color: #000; }
+        .viz-bar.out { background: #444; color: #aaa; }
+        .viz-bar.compare { background: #FFDE21; }
+        .viz-bar.found { background: #80d010; }
+        .viz-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 10px; line-height: 1.6; color: #fff; }
+        .viz-sliders { display: flex; flex-wrap: wrap; gap: 16px 32px; }
+        .viz-slider-box { flex: 1 1 260px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+        .viz-slider { width: 100%; accent-color: #00a800; cursor: pointer; }
+        .viz-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; font-size: 8px; line-height: 1.6; color: #aaa; }
+        .viz-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: middle; }
+
+        @media (max-width: 640px) {
+            .viz-stage { height: 200px; gap: 1px; }
+            .viz-bar { min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="site-nav" aria-label="Main">
+        <ul>
+            <li><a class="nav-link" href="{{ url_for('index') }}">Home</a></li>
+            <li><a class="nav-link" href="{{ url_for('profile') }}">Profile</a></li>
+            <li><a class="nav-link" href="{{ url_for('works') }}">Programming Works</a></li>
+            <li><a class="nav-link" href="{{ url_for('contact') }}">Contacts</a></li>
+        </ul>
+    </nav>
+
+<div class="welcome linkedlist-page">
+<div class="welcome-content">
+<div class="ll-wide">
+
+    <h1>Searching</h1>
+
+    <div class="ll-panel">
+        <h3 class="stat-label">Search visualizer</h3>
+        <div class="retro-form viz-controls">
+            <div class="viz-note" id="viz-note"></div>
+            <div class="viz-stage" id="viz-stage" role="img" aria-label="Bars showing the list being searched"></div>
+            <div class="viz-stats">
+                <div id="viz-status"></div>
+                <div>Checks: <strong id="viz-checks">0</strong></div>
+            </div>
+            <div class="viz-sliders">
+                <label class="viz-slider-box" for="viz-size">
+                    <span>Size: <strong id="viz-size-label">20</strong> bars</span>
+                    <input type="range" class="viz-slider" id="viz-size" min="5" max="30" value="20">
+                </label>
+                <label class="viz-slider-box" for="viz-speed">
+                    <span>Speed: <strong id="viz-speed-label">5</strong> of 10</span>
+                    <input type="range" class="viz-slider" id="viz-speed" min="1" max="10" value="5">
+                </label>
+            </div>
+            <div class="viz-row">
+                <button type="button" id="viz-new">Random array</button>
+                <button type="button" id="viz-start">Start</button>
+                <button type="button" id="viz-pause">Pause</button>
+                <button type="button" id="viz-step">Step</button>
+                <button type="button" id="viz-reset" class="btn-danger">Reset</button>
+            </div>
+            <div class="viz-legend">
+                <span><i style="background:#fff"></i>Still possible</span>
+                <span><i style="background:#FFDE21"></i>Checking</span>
+                <span><i style="background:#444"></i>Ruled out</span>
+                <span><i style="background:#80d010"></i>Found</span>
+            </div>
+        </div>
+    </div>
+
+    {% if error %}
+        <p class="ll-message error" role="status">{{ error }}</p>
+    {% endif %}
+
+    <div class="ll-panel">
+        <h3 class="stat-label">Numbers to search</h3>
+        <form method="post" class="retro-form sort-form" action="{{ url_for('searchalgo.searchalgo') }}">
+            <label for="numbers">Separate the numbers with commas:</label>
+            <input type="text" id="numbers" name="numbers" value="{{ numbers_text }}" maxlength="200" autocomplete="off">
+            <label for="target">Number to find:</label>
+            <input type="text" id="target" name="target" value="{{ target_text }}" maxlength="20" autocomplete="off">
+            <input type="hidden" id="algorithm" name="algorithm" value="{{ selected_algorithm }}">
+
+            <div class="sort-buttons" id="form-algo-group">
+                {% for key, label in [('linear','Linear'), ('binary','Binary'), ('ternary','Ternary'), ('exponential','Exponential'), ('interpolation','Interpolation'), ('jump','Jump')] %}
+                    <button type="button" class="sort-btn-option {% if selected_algorithm == key %}selected{% endif %}" data-algo="{{ key }}">{{ label }}</button>
+                {% endfor %}
+            </div>
+            <div class="sort-buttons">
+                <button type="submit" style="background: #00a800; color: #fff; border: 2px solid #fff;">Load into Visualizer &amp; Search</button>
+            </div>
+        </form>
+    </div>
+
+    {% if result is not none %}
+        <div class="ll-panel">
+            <h3 class="stat-label">{{ info.name }}{% if info.needs_sorted %} (sorted list){% endif %}</h3>
+            <div class="ll-track">
+                {% for n in numbers %}
+                    <div class="ll-item">
+                        <div class="ll-node{% if loop.index0 == result %} found{% endif %}"><span class="ll-value">{{ n }}</span></div>
+                    </div>
+                {% endfor %}
+            </div>
+            <p class="sort-info">{% if result == -1 %}{{ target_text }} is not in the list.{% else %}Found {{ target_text }} at index {{ result }}.{% endif %}</p>
+            <div class="sort-info">
+                <div>Time: <strong>{{ info.time }}</strong></div>
+                <div>Space: <strong>{{ info.space }}</strong></div>
+                <div>Needs sorted list: <strong>{{ 'Yes' if info.needs_sorted else 'No' }}</strong></div>
+            </div>
+        </div>
+    {% endif %}
+
+    <a href="{{ url_for('works') }}" class="start-button">↩ Back</a>
+
+</div>
+</div>
+</div>
+
+<script src="{{ url_for('static', filename='js/searchviz.js') }}"></script>
+</body>
+</html>

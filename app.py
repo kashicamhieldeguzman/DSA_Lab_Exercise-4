@@ -5,6 +5,8 @@ from queue_routes import queue_bp
 from deque import deque_bp
 from sorting import sorting_bp
 from binarytree import binarytree_bp
+from searchalgo import searchalgo_bp
+from graph import graph_bp
 
 app = Flask(__name__)
 app.secret_key = 'your_secret_key'
@@ -15,6 +17,8 @@ app.register_blueprint(queue_bp)
 app.register_blueprint(deque_bp)
 app.register_blueprint(sorting_bp)
 app.register_blueprint(binarytree_bp)
+app.register_blueprint(searchalgo_bp)
+app.register_blueprint(graph_bp)
 
 @app.route('/')
 def index():

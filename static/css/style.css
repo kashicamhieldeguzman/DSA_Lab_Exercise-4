@@ -607,6 +607,18 @@ nav ul {
     font-size: 11px;
 }
 
+/*---GRAPH MODE SWITCHER CSS---*/
+.mode-btn:not(.active) {
+    color: #f1f5f9;
+    border-color: #cbd5e1;
+    opacity: 0.96;
+}
+
+.mode-btn:not(.active) .mode-badge {
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.22);
+}
+
 /*---ANIMATIONS---*/
 @keyframes title-drop {
     from { transform: translateY(-40px); opacity: 0; }
