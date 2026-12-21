@@ -761,17 +761,6 @@ nav ul {
         line-height: 1.8;
     }
 
-    .program-box {
-        gap: 10px;
-        padding: 12px 10px;
-    }
-
-    .program-icon {
-        width: 34px;
-        height: 34px;
-        font-size: 15px;
-    }
-
 
     .skill-list li {
         padding: 6px 10px;
