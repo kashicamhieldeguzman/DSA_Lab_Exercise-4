@@ -607,6 +607,27 @@ nav ul {
     font-size: 11px;
 }
 
+.works-menu .start-button {
+    gap: 4px;
+}
+
+.work-emoji {
+    font-size: 20px;
+    line-height: 1;
+    flex: none;
+}
+
+@media (max-width: 480px) {
+    .works-menu .start-button {
+        gap: 3px;
+    }
+
+    .work-emoji {
+        font-size: 17px;
+    }
+}
+
+
 /*---ANIMATIONS---*/
 @keyframes title-drop {
     from { transform: translateY(-40px); opacity: 0; }
