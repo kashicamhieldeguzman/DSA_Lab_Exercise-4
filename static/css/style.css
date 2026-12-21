@@ -340,7 +340,6 @@ nav ul {
 
 .stat-value { margin: 0; font-size: 11px; line-height: 1.9; color: #fff; }
 
-
 .skill-list {
     list-style: none;
     margin: 0;
@@ -359,7 +358,6 @@ nav ul {
     box-shadow: 0 4px 0 #c47f00;
 }
 
-/*---INTERESTS GRID CSS---*/
 .interest-list {
     list-style: none;
     margin: 0;
@@ -385,7 +383,6 @@ nav ul {
     background: #ffe866;
     box-shadow: 0 6px 0 #c47f00;
 }
-
 
 .quote-block {
     margin: 0;
@@ -760,7 +757,6 @@ nav ul {
         font-size: 9px;
         line-height: 1.8;
     }
-
 
     .skill-list li {
         padding: 6px 10px;
