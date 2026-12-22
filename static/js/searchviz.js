@@ -73,31 +73,52 @@ if (typeof document !== 'undefined') {
 
     function init() {
         const stage = el('viz-stage');
+        const trail = el('viz-path');
         const numbersInput = el('numbers');
         const targetInput = el('target');
         const algoInput = el('algorithm');
-        if (!stage || !numbersInput || !targetInput || !algoInput) return;
+        if (!stage || !trail || !numbersInput || !targetInput || !algoInput) return;
 
         const buttons = document.querySelectorAll('#form-algo-group .sort-btn-option');
         let data = [], target, steps, timer = null, checks = 0, done = false;
+        let path = [];                  // one entry per check: {at: [indexes]}
+        let visited = new Map();        // index -> number of the check that looked at it
 
+        function make(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        // step = the check being made now; found = final result (index, or -1), set when the search ends
         function draw(step, found) {
-            if (!data.length) {
-                stage.replaceChildren();
-                return;
-            }
-            const min = Math.min(...data), span = Math.max(...data) - min || 1;
             stage.replaceChildren(...data.map((v, i) => {
-                const bar = document.createElement('div');
-                bar.className = 'viz-bar';
-                if (step && (i < step.lo || i > step.hi)) bar.classList.add('out');
-                if (step && step.at.includes(i)) bar.classList.add('compare');
-                if (found === i) bar.className = 'viz-bar found';
-                if (found === -1) bar.className = 'viz-bar out';
-                bar.style.height = (10 + 90 * (v - min) / span) + '%';
-                bar.textContent = v;
-                return bar;
+                const slot = make('div', 'path-slot');
+                const ended = found !== undefined;
+                if (visited.has(i)) slot.classList.add('visited');
+                if (step && (i < step.lo || i > step.hi)) slot.classList.add('out');
+                if (ended && found !== i) slot.classList.add('out');
+                if (step && step.at.includes(i)) slot.classList.add('compare');
+                if (found === i) slot.className = 'path-slot found';
+                slot.append(make('div', 'path-cell', v), make('div', 'path-idx', i));
+                if (visited.has(i)) slot.append(make('div', 'path-badge', visited.get(i)));
+                return slot;
             }));
+            drawTrail(found);
+        }
+
+        function drawTrail(found) {
+            const items = [];
+            path.forEach((p, n) => {
+                if (n) items.push(make('span', 'arrow', '→'));
+                const last = n === path.length - 1;
+                const cls = 'chip' + (found === undefined ? (last ? ' last' : '') : (last && found !== -1 ? ' hit' : ''));
+                items.push(make('span', cls, '#' + (n + 1) + ' index ' + p.at.join(' & ') + ' = ' + p.at.map(i => data[i]).join(' & ')));
+            });
+            if (found === -1) items.push(make('span', 'arrow', '→'), make('span', 'chip miss', 'not found'));
+            if (!items.length) items.push(make('span', 'empty', 'No checks yet.'));
+            trail.replaceChildren(...items);
         }
 
         function pause() {
@@ -121,6 +142,8 @@ if (typeof document !== 'undefined') {
             if (valid && key !== 'linear') data.sort((x, y) => x - y);
             steps = valid ? SEARCHES[key](data, target) : null;
             checks = 0;
+            path = [];
+            visited = new Map();
             done = !valid;
             pause();
             draw();
@@ -139,7 +162,10 @@ if (typeof document !== 'undefined') {
                 el('viz-note').textContent = next.value === -1 ? target + ' is not in the list.' : 'Found ' + target + ' at index ' + next.value + '.';
                 return;
             }
-            el('viz-checks').textContent = ++checks;
+            checks++;
+            path.push({at: next.value.at});
+            next.value.at.forEach(i => visited.set(i, checks));
+            el('viz-checks').textContent = checks;
             draw(next.value);
             el('viz-note').textContent = 'Checking index ' + next.value.at.join(' and ') + ' (value ' + next.value.at.map(i => data[i]).join(' and ') + ').';
         }

@@ -20,22 +20,34 @@
         .viz-row button { flex: 1 1 100px; min-width: 0; padding: 10px 6px; font-size: 9px; }
         .viz-controls button:disabled { opacity: 0.45; cursor: not-allowed; }
         .viz-note { min-height: 3.6em; font-size: 9px; line-height: 1.8; color: #fff; text-align: center; }
-        .viz-stage { display: flex; align-items: flex-end; gap: 3px; height: 260px; padding: 0 4px; background: #000; border-bottom: 3px solid #fff; }
-        .viz-bar { flex: 1 1 0; min-width: 6px; min-height: 16px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 8px; color: #000; }
-        .viz-bar.out { background: #444; color: #aaa; }
-        .viz-bar.compare { background: #FFDE21; }
-        .viz-bar.found { background: #80d010; }
+
+        /* ---------- search path visualizer ---------- */
+        .path-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px 8px; padding: 22px 4px 12px; background: #000; border-bottom: 3px solid #fff; min-height: 110px; }
+        .path-slot { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .path-cell { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000; color: #fff; border: 3px solid #fff; font-size: 9px; }
+        .path-idx { font-size: 7px; color: #888; }
+        .path-badge { position: absolute; top: -10px; right: -8px; min-width: 16px; padding: 3px 2px; font-size: 7px; line-height: 1; text-align: center; background: #5c94fc; color: #000; }
+        .path-slot.visited .path-cell { border-color: #5c94fc; }
+        .path-slot.out .path-cell { border-color: #444; color: #666; }
+        .path-slot.out .path-badge { background: #444; color: #aaa; }
+        .path-slot.compare .path-cell { background: #FFDE21; color: #000; border-color: #FFDE21; }
+        .path-slot.found .path-cell { background: #80d010; color: #000; border-color: #80d010; }
+        .path-slot.found .path-badge { background: #80d010; }
+
+        .path-trail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 28px; font-size: 8px; line-height: 1.6; color: #fff; }
+        .path-trail .chip { padding: 4px 6px; border: 2px solid #5c94fc; }
+        .path-trail .chip.last { border-color: #FFDE21; color: #FFDE21; }
+        .path-trail .chip.hit { border-color: #80d010; color: #80d010; }
+        .path-trail .chip.miss { border-color: #e52521; color: #e52521; }
+        .path-trail .arrow { color: #888; }
+        .path-trail .empty { color: #888; }
+
         .viz-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 10px; line-height: 1.6; color: #fff; }
         .viz-sliders { display: flex; flex-wrap: wrap; gap: 16px 32px; }
         .viz-slider-box { flex: 1 1 260px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
         .viz-slider { width: 100%; accent-color: #00a800; cursor: pointer; }
         .viz-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; font-size: 8px; line-height: 1.6; color: #aaa; }
         .viz-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: middle; }
-
-        @media (max-width: 640px) {
-            .viz-stage { height: 200px; gap: 1px; }
-            .viz-bar { min-width: 0; }
-        }
     </style>
 </head>
 <body>
@@ -55,17 +67,21 @@
     <h1>Searching</h1>
 
     <div class="ll-panel">
-        <h3 class="stat-label">Search visualizer</h3>
+        <h3 class="stat-label">Search path visualizer</h3>
         <div class="retro-form viz-controls">
             <div class="viz-note" id="viz-note"></div>
-            <div class="viz-stage" id="viz-stage" role="img" aria-label="Bars showing the list being searched"></div>
+            <div class="path-stage" id="viz-stage" role="img" aria-label="Cells showing the order in which the list is checked"></div>
+            <div>
+                <div class="viz-note" style="min-height:0; text-align:left; color:#888;">Path taken:</div>
+                <div class="path-trail" id="viz-path"></div>
+            </div>
             <div class="viz-stats">
                 <div id="viz-status"></div>
                 <div>Checks: <strong id="viz-checks">0</strong></div>
             </div>
             <div class="viz-sliders">
                 <label class="viz-slider-box" for="viz-size">
-                    <span>Size: <strong id="viz-size-label">20</strong> bars</span>
+                    <span>Size: <strong id="viz-size-label">20</strong> cells</span>
                     <input type="range" class="viz-slider" id="viz-size" min="5" max="30" value="20">
                 </label>
                 <label class="viz-slider-box" for="viz-speed">
@@ -81,8 +97,9 @@
                 <button type="button" id="viz-reset" class="btn-danger">Reset</button>
             </div>
             <div class="viz-legend">
-                <span><i style="background:#fff"></i>Still possible</span>
-                <span><i style="background:#FFDE21"></i>Checking</span>
+                <span><i style="border:2px solid #fff"></i>Still possible</span>
+                <span><i style="background:#FFDE21"></i>Checking now</span>
+                <span><i style="border:2px solid #5c94fc"></i>Already checked (number = order)</span>
                 <span><i style="background:#444"></i>Ruled out</span>
                 <span><i style="background:#80d010"></i>Found</span>
             </div>
