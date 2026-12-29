@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Programming Works</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-        <nav class="site-nav" aria-label="Main">
+    <nav class="site-nav" aria-label="Main">
         <ul>
             <li><a class="nav-link" href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Home</a></li>
             <li><a class="nav-link" href="{{ url_for('profile') }}" {% if request.endpoint == 'profile' %}aria-current="page"{% endif %}>Profile</a></li>
@@ -14,22 +15,177 @@
             <li><a class="nav-link" href="{{ url_for('contact') }}" {% if request.endpoint == 'contact' %}aria-current="page"{% endif %}>Contacts</a></li>
         </ul>
     </nav>
+
     <div class="welcome works-page">
         <div class="welcome-content">
             <h1>Explore my programming works!</h1>
 
-            <nav>
+            <nav aria-label="Programming works">
                 <ul class="works-menu">
-                    <li><a href="{{ url_for('touppercase') }}" class="start-button">1. Convert to UpperCase</a></li>
-                    <li><a href="{{ url_for('circle') }}" class="start-button">2. Area of a Circle</a></li>
-                    <li><a href="{{ url_for('triangle') }}" class="start-button">3. Area of a Triangle</a></li>
-                    <li><a href="{{ url_for('linkedlist.linkedlist') }}" class="start-button">4. Linked List</a></li>
-                    <li><a href="{{ url_for('stack.stack') }}" class="start-button">5. Stack</a></li>
-                    <li><a href="{{ url_for('queuedeque') }}" class="start-button">6. Queue and Deque</a></li>
-                    <li><a href="{{ url_for('sorting.sorting') }}" class="start-button">7. Sorting Algorithms</a></li>
-                    <li><a href="{{ url_for('binarytree.binarytree') }}" class="start-button">8. Binary Search Tree</a></li>
-                    <li><a href="{{ url_for('searchalgo.searchalgo') }}" class="start-button">9. Search Algorithms</a></li>
-                    <li><a href="{{ url_for('graph.graph') }}" class="start-button">10. Graph</a></li>
+                    <li>
+                        <a href="{{ url_for('touppercase') }}" class="start-button">
+                            <span class="work-btn-top">
+                                <svg class="work-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+                                    <rect x="2" y="2" width="4" height="2" fill="#FFDE21"/>
+                                    <rect x="1" y="4" width="2" height="6" fill="#FFDE21"/>
+                                    <rect x="5" y="4" width="2" height="6" fill="#FFDE21"/>
+                                    <rect x="3" y="6" width="2" height="2" fill="#FFDE21"/>
+                                    <rect x="8" y="6" width="3" height="4" fill="#fff"/>
+                                    <rect x="9" y="7" width="1" height="2" fill="#000"/>
+                                </svg>
+                                <span class="work-title">1. Convert to UpperCase</span>
+                            </span>
+                            <span class="work-info">Converts lowercase letters into uppercase text.</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ url_for('circle') }}" class="start-button">
+                            <span class="work-btn-top">
+                                <svg class="work-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+                                    <rect x="4" y="1" width="4" height="1" fill="#FFDE21"/>
+                                    <rect x="2" y="2" width="2" height="2" fill="#FFDE21"/>
+                                    <rect x="8" y="2" width="2" height="2" fill="#FFDE21"/>
+                                    <rect x="1" y="4" width="1" height="4" fill="#FFDE21"/>
+                                    <rect x="10" y="4" width="1" height="4" fill="#FFDE21"/>
+                                    <rect x="2" y="8" width="2" height="2" fill="#FFDE21"/>
+                                    <rect x="8" y="8" width="2" height="2" fill="#FFDE21"/>
+                                    <rect x="4" y="10" width="4" height="1" fill="#FFDE21"/>
+                                    <rect x="5" y="5" width="2" height="2" fill="#e52521"/>
+                                </svg>
+                                <span class="work-title">2. Area of a Circle</span>
+                            </span>
+                            <span class="work-info">Calculates the area of a circle.</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ url_for('triangle') }}" class="start-button">
+                            <span class="work-btn-top">
+                                <svg class="work-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+                                    <rect x="5" y="2" width="2" height="1" fill="#FFDE21"/>
+                                    <rect x="4" y="3" width="4" height="2" fill="#FFDE21"/>
+                                    <rect x="3" y="5" width="6" height="2" fill="#FFDE21"/>
+                                    <rect x="2" y="7" width="8" height="2" fill="#FFDE21"/>
+                                    <rect x="1" y="9" width="10" height="2" fill="#fff"/>
+                                </svg>
+                                <span class="work-title">3. Area of a Triangle</span>
+                            </span>
+                            <span class="work-info">Calculates the area of a triangle.</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ url_for('linkedlist.linkedlist') }}" class="start-button">
+                            <span class="work-btn-top">
+                                <svg class="work-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+                                    <rect x="1" y="4" width="3" height="3" fill="#FFDE21"/>
+                                    <rect x="4" y="5" width="2" height="1" fill="#fff"/>
+                                    <rect x="6" y="4" width="3" height="3" fill="#FFDE21"/>
+                                    <rect x="9" y="5" width="2" height="1" fill="#e52521"/>
+                                    <rect x="10" y="4" width="1" height="3" fill="#e52521"/>
+                                </svg>
+                                <span class="work-title">4. Linked List</span>
+                            </span>
+                            <span class="work-info">Connects data through nodes.</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ url_for('stack.stack') }}" class="start-button">
+                            <span class="work-btn-top">
+                                <svg class="work-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+                                    <rect x="3" y="2" width="6" height="2" fill="#e52521"/>
+                                    <rect x="2" y="5" width="8" height="2" fill="#FFDE21"/>
+                                    <rect x="2" y="8" width="8" height="2" fill="#fff"/>
+                                </svg>
+                                <span class="work-title">5. Stack</span>
+                            </span>
+                            <span class="work-info">Uses the Last In, First Out (LIFO) principle.</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ url_for('queuedeque') }}" class="start-button">
+                            <span class="work-btn-top">
+                                <svg class="work-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+                                    <rect x="1" y="5" width="2" height="2" fill="#e52521"/>
+                                    <rect x="4" y="4" width="2" height="4" fill="#FFDE21"/>
+                                    <rect x="7" y="4" width="2" height="4" fill="#fff"/>
+                                    <rect x="10" y="5" width="1" height="2" fill="#80d010"/>
+                                </svg>
+                                <span class="work-title">6. Queue and Deque</span>
+                            </span>
+                            <span class="work-info">Manages data from both ends.</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ url_for('sorting.sorting') }}" class="start-button">
+                            <span class="work-btn-top">
+                                <svg class="work-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+                                    <rect x="1" y="8" width="2" height="3" fill="#fff"/>
+                                    <rect x="4" y="6" width="2" height="5" fill="#80d010"/>
+                                    <rect x="7" y="4" width="2" height="7" fill="#FFDE21"/>
+                                    <rect x="10" y="2" width="1" height="9" fill="#e52521"/>
+                                </svg>
+                                <span class="work-title">7. Sorting Algorithms</span>
+                            </span>
+                            <span class="work-info">Arranges data in a specific order.</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ url_for('binarytree.binarytree') }}" class="start-button">
+                            <span class="work-btn-top">
+                                <svg class="work-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+                                    <rect x="5" y="1" width="2" height="2" fill="#FFDE21"/>
+                                    <rect x="3" y="4" width="2" height="1" fill="#fff"/>
+                                    <rect x="7" y="4" width="2" height="1" fill="#fff"/>
+                                    <rect x="2" y="6" width="2" height="2" fill="#fff"/>
+                                    <rect x="8" y="6" width="2" height="2" fill="#fff"/>
+                                    <rect x="4" y="9" width="2" height="2" fill="#80d010"/>
+                                </svg>
+                                <span class="work-title">8. Binary Search Tree</span>
+                            </span>
+                            <span class="work-info">Organizes data into parent and child nodes.</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ url_for('searchalgo.searchalgo') }}" class="start-button">
+                            <span class="work-btn-top">
+                                <svg class="work-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+                                    <rect x="2" y="2" width="5" height="1" fill="#fff"/>
+                                    <rect x="2" y="6" width="5" height="1" fill="#fff"/>
+                                    <rect x="2" y="3" width="1" height="3" fill="#fff"/>
+                                    <rect x="6" y="3" width="1" height="3" fill="#fff"/>
+                                    <rect x="4" y="4" width="2" height="2" fill="#FFDE21"/>
+                                    <rect x="7" y="7" width="2" height="2" fill="#e52521"/>
+                                    <rect x="9" y="9" width="2" height="2" fill="#e52521"/>
+                                </svg>
+                                <span class="work-title">9. Search Algorithms</span>
+                            </span>
+                            <span class="work-info">Finds specific data in a collection.</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ url_for('graph.graph') }}" class="start-button">
+                            <span class="work-btn-top">
+                                <svg class="work-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+                                    <rect x="2" y="2" width="2" height="2" fill="#FFDE21"/>
+                                    <rect x="8" y="3" width="2" height="2" fill="#fff"/>
+                                    <rect x="5" y="8" width="2" height="2" fill="#80d010"/>
+                                    <rect x="4" y="3" width="4" height="1" fill="#fff"/>
+                                    <rect x="3" y="4" width="2" height="4" fill="#fff"/>
+                                    <rect x="7" y="5" width="2" height="3" fill="#fff"/>
+                                </svg>
+                                <span class="work-title">10. Graph</span>
+                            </span>
+                            <span class="work-info">Connects data through vertices and edges.</span>
+                        </a>
+                    </li>
                 </ul>
             </nav>
 
